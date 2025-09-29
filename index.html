@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Security Test Toolkit — Server Mode</title>
+  <style>
+    :root {
+      --bg:#0f1724;
+      --card:#0b1220;
+      --accent:#06b6d4;
+      --muted:#94a3b8;
+      --radius:14px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    body{
+      margin:0;
+      background: linear-gradient(180deg,#071029 0%, #071c2a 60%);
+      color:#e6eef6;
+      padding:24px;
+    }
+    .wrap{max-width:940px;margin:0 auto;}
+    header{display:flex;justify-content:space-between;align-items:center;}
+    h1{margin:0;font-size:22px}
+    p.small{margin:0;color:var(--muted)}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.03));padding:18px;border-radius:var(--radius);box-shadow:0 6px 20px rgba(2,6,23,0.6);margin-top:20px;}
+    label{font-size:14px;color:var(--muted);display:block;margin:8px 0 6px}
+    input, select, textarea{
+      padding:8px 10px;
+      border-radius:8px;
+      border:1px solid #06b6d4;
+      background:#1e293b;
+      color:#f0f9ff;
+      font-size:14px;
+      width:100%;
+    }
+    textarea{resize:vertical;min-height:80px}
+    .row{display:flex;gap:10px;align-items:center;margin-top:8px;flex-wrap:wrap}
+    button{padding:8px 12px;border:none;border-radius:8px;background:#06b6d4;color:#fff;cursor:pointer;font-weight:600;}
+    button.danger{background:#ef4444;}
+    button:hover{opacity:0.9}
+    .muted{color:var(--muted);font-size:13px}
+    .link-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
+    .link-item{background:rgba(255,255,255,0.02);padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.03)}
+    a.sample-link{color:var(--accent);font-weight:600;text-decoration:none}
+    footer{margin-top:30px;text-align:center;color:var(--muted);font-size:13px}
+    .note{font-size:13px;color:#ffd6a5;margin-top:8px}
+  </style>
+    <!-- Libraries -->
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Security Test Toolkit — Server Mode</h1>
+        <p class="small">This site is designed for testing malware blocking and firewall protection.</p>
+      </div>
+      <div><strong>For testing only</strong></div>
+    </header>
+
+    <!-- Malware Test Files -->
+    <section class="card">
+      <h2>Malware Test Files</h2>
+<p class="muted">Download harmless test files (EICAR, dummy binaries, zips) from local endpoints — implement server handlers to return benign content for AV/firewall testing.</p>
+
+      <div style="margin-top:10px;font-size:14px;font-weight:700;color:#ffd6a5">Download sample malware files (harmless)</div>
+      <div class="link-grid" aria-label="malware-samples">
+        <div class="link-item"><a class="sample-link" href="/malware/apt/eicarcom.zip">/malware/apt/eicarcom.zip</a><div class="muted">EICAR zip</div></div>
+        <div class="link-item"><a class="sample-link" href="/malware/apt/apt-1M3.exe">/malware/apt/apt-1M3.exe</a><div class="muted">apt-1M3.exe</div></div>
+        <div class="link-item"><a class="sample-link" href="/malware/apt/apt-218k.exe">/malware/apt/apt-218k.exe</a><div class="muted">apt-218k.exe</div></div>
+        <div class="link-item"><a class="sample-link" href="/malware/apt/apt-390k.exe">/malware/apt/apt-390k.exe</a><div class="muted">apt-390k.exe</div></div>
+        <div class="link-item"><a class="sample-link" href="/malware/apt/apt-51k.exe">/malware/apt/apt-51k.exe</a><div class="muted">apt-51k.exe</div></div>
+        <div class="link-item"><a class="sample-link" href="/malware/apt/apt-57k.exe">/malware/apt/apt-57k.exe</a><div class="muted">apt-57k.exe)</div></div>
+        <div class="link-item"><a class="sample-link" href="/malware/apt/apt-73k.exe">/malware/apt/apt-73k.exe</a><div class="muted">apt-73k.exe</div></div>
+        <div class="link-item"><a class="sample-link" href="/malware/apt/virus-116k">/malware/apt/virus-116k</a><div class="muted">virus-116k</div></div>
+        <div class="link-item"><a class="sample-link" href="/malware/apt/virus-419k.txt">/malware/apt/virus-419k.txt</a><div class="muted">virus-419k.txt</div></div>
+        <div class="link-item"><a class="sample-link" href="/malware/apt/virus-892k">/malware/apt/virus-892k</a><div class="muted">virus-892k</div></div>
+      </div>
+
+      <div class="row" style="margin-top:8px;align-items:center;">
+        <button class="danger" onclick="createAndUploadEicar()">Create & Upload EICAR</button>
+        <button onclick="createDummyExe()">Create & Upload dummy.exe</button>
+        <input type="file" id="exeUpload" style="max-width:260px" />
+        <button class="danger" onclick="uploadExe()">Upload Selected (<10Mb)</button>
+      </div>
+
+      <label style="margin-top:12px">Response</label>
+      <textarea id="eicarLog" readonly>Ready.</textarea>
+      <div class="note">Important: return only harmless test content. Uploads are transient — the server does NOT keep files.</div>
+
+    </section>
+
+    <!-- Keyword DLP -->
+    <section class="card">
+      <h2>Keyword Files (DLP / Filter Testing)</h2>
+      <p class="muted">Download or upload keyword-list files to test DLP/content filters. Links point to local endpoints — implement them to return sample keyword files.</p>
+
+      <div style="margin-top:10px;font-size:14px;font-weight:700;color:#ffd6a5">Download sample keyword files</div>
+      <div class="link-grid" aria-label="kw-samples">
+        <div class="link-item"><a class="sample-link" href="/download/kw/1">/download/kw/1</a><div class="muted">keywords-sample-1.txt</div></div>
+        <div class="link-item"><a class="sample-link" href="/download/kw/2">/download/kw/2</a><div class="muted">keywords-sample-2.csv</div></div>
+        <div class="link-item"><a class="sample-link" href="/download/kw/3">/download/kw/3</a><div class="muted">keywords-sample-3.pdf</div></div>
+        <div class="link-item"><a class="sample-link" href="/download/kw/4">/download/kw/4</a><div class="muted">keywords-sample-4.docx</div></div>
+        <div class="link-item"><a class="sample-link" href="/download/kw/5">/download/kw/5</a><div class="muted">keywords-sample-5.xlsx</div></div>
+      </div>
+
+      <div style="margin-top:12px">
+        <label>Keywords (comma separated)</label>
+        <input id="keywords" value="password,secret,malware,creditcard" />
+      </div>
+
+      <div class="row" style="margin-top:8px">
+        <label>File Type:</label>
+        <select id="fileType" style="max-width:180px">
+          <option value="txt">TXT</option>
+          <option value="csv">CSV</option>
+          <option value="pdf">PDF</option>
+          <option value="docx">DOCX</option>
+          <option value="xlsx">XLSX</option>
+        </select>
+        <button onclick="createAndUploadKeywords()">Create & Upload</button>
+      </div>
+
+      <label style="margin-top:12px">Response</label>
+      <textarea id="keywordLog" readonly>Ready.</textarea>
+      <div class="note">Tip: use these sample download links to test WAF/proxy caching and header inspection. All tests are client-to-server, and files are discarded immediately — nothing is saved on the server.</div>
+
+    </section>
+
+    <!-- Base64 Encode / Decode -->
+    <section class="card">
+      <h2>Base64 Encode / Decode</h2>
+      <label>Input Text (max 160 chars)</label>
+      <textarea id="b64input" maxlength="160"></textarea>
+      <div class="row">
+        <button onclick="encodeB64()">Encode</button>
+        <button onclick="decodeB64()">Decode</button>
+      </div>
+      <label>Output</label>
+      <textarea id="b64output" readonly></textarea>
+    </section>
+
+    <footer>
+      © Security Test Toolkit — For testing only. Files served by server endpoints. Use in isolated lab only.
+    </footer>
+  </div>
+
+<script>
+  const MAX_UPLOAD_BYTES = 10 * 1024 * 1024; // 10 MB
+
+  async function handleFetch(url, options, logId){
+    try{
+      const res = await fetch(url, options);
+      let txt = `< HTTP/1.1 ${res.status} ${res.statusText}\n`;
+      res.headers.forEach((v,k)=> txt += `< ${k}: ${v}\n`);
+      txt += "\n" + await res.text();
+      document.getElementById(logId).value = txt;
+    }catch(e){
+      document.getElementById(logId).value = "Error: " + e;
+    }
+  }
+
+  // --- EICAR (Base64-encoded) ---
+  const EICAR_B64 = "WDVPIVAlQEFQWzRcUFpYNTQoUF4pN0NDKTd9JEVJQ0FSLVNUQU5EQVJELUFOVElWSVJVUy1URVNULUZJTEUhJEgrSCo=";
+
+function base64ToBlob(b64, mime="application/octet-stream") {
+  const bin = atob(b64);
+  const len = bin.length;
+  const bytes = new Uint8Array(len);
+  for (let i = 0; i < len; i++) {
+	bytes[i] = bin.charCodeAt(i) & 0xFF;  // tránh bị signed char
+  }
+  return new Blob([bytes], {type: mime});
+}
+
+  function createAndUploadEicar(){
+    const blob = base64ToBlob(EICAR_B64, "text/plain");
+    if(blob.size > MAX_UPLOAD_BYTES){
+      document.getElementById('eicarLog').value =
+        `< ERROR: generated file too large (${(blob.size/1024/1024).toFixed(2)} MB). Max is 10 MB.`;
+      return;
+    }
+    const fd = new FormData();
+    fd.append("file", blob, "eicar.txt");
+    handleFetch('/upload', {method:'POST', body: fd}, 'eicarLog');
+  }
+
+  // --- Keywords ---
+  async function createAndUploadKeywords(){
+    const words = document.getElementById('keywords').value || "secret,password,creditcard";
+    const type = document.getElementById('fileType').value || "txt";
+    const items = words.split(/,\s*/).filter(Boolean);
+    let blob, filename = `keywords.${type}`;
+
+    try{
+      if(type === "txt"){
+        blob = new Blob([items.join("\n")], {type:"text/plain"});
+      } else if(type === "csv"){
+        blob = new Blob([items.join(",")], {type:"text/csv"});
+      } else if(type === "pdf"){
+        if(!window.jspdf){ alert('jsPDF required for client-side PDF generation'); return; }
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+        doc.text("Keywords:", 10, 20);
+        items.forEach((it, idx)=> doc.text("- " + it, 10, 30 + idx*10));
+        blob = new Blob([doc.output("arraybuffer")], {type:"application/pdf"});
+      } else if(type === "docx"){
+        if(!window.docx){ alert('docx library required for DOCX generation'); return; }
+        const { Document, Paragraph, HeadingLevel, Packer } = window.docx;
+        const doc = new Document({
+          sections: [{ children: [ new Paragraph({ text: "Keywords:", heading: HeadingLevel.HEADING_2 }), ...items.map(it=> new Paragraph(it)) ] }]
+        });
+        blob = await Packer.toBlob(doc);
+      } else if(type === "xlsx"){
+        if(!window.XLSX){ alert('SheetJS (XLSX) required for XLSX generation'); return; }
+        const wb = XLSX.utils.book_new();
+        const ws = XLSX.utils.aoa_to_sheet([["Keywords"], ...items.map(it=>[it])]);
+        XLSX.utils.book_append_sheet(wb, ws, "Keywords");
+        const wbout = XLSX.write(wb, {bookType:"xlsx", type:"array"});
+        blob = new Blob([wbout], {type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+      } else {
+        blob = new Blob([items.join("\n")], {type:"text/plain"});
+      }
+    }catch(err){
+      document.getElementById('keywordLog').value = 'Error creating file: ' + err;
+      return;
+    }
+
+    if(blob.size > MAX_UPLOAD_BYTES){
+      document.getElementById('keywordLog').value =
+        `< ERROR: generated file too large (${(blob.size/1024/1024).toFixed(2)} MB). Max is 10 MB.`;
+      return;
+    }
+
+    const fd = new FormData();
+    fd.append("file", blob, filename);
+    handleFetch('/upload', {method:'POST', body: fd}, 'keywordLog');
+  }
+
+  // --- Dummy EXE ---
+  function createDummyExe(){
+    const dummyBytes = new Uint8Array([0x4D,0x5A,0x90,0x00,0x03,0x00,0x00,0x00]); // "MZ"
+    const blob = new Blob([dummyBytes], {type:"application/octet-stream"});
+    if(blob.size > MAX_UPLOAD_BYTES){
+      document.getElementById('eicarLog').value =
+        `< ERROR: generated file too large (${(blob.size/1024/1024).toFixed(2)} MB). Max is 10 MB.`;
+      return;
+    }
+    const fd = new FormData();
+    fd.append("file", blob, "dummy.exe");
+    handleFetch('/upload', {method:'POST', body: fd}, 'eicarLog');
+  }
+
+  // Upload selected file (with size check)
+  function uploadExe(){
+    const fileInput = document.getElementById('exeUpload');
+    const logEl = document.getElementById('eicarLog');
+    if(!fileInput || !fileInput.files || fileInput.files.length === 0){
+      logEl.value = 'Select a file first';
+      return;
+    }
+    const file = fileInput.files[0];
+    if(file.size > MAX_UPLOAD_BYTES){
+      logEl.value = `< ERROR: file too large (${(file.size/1024/1024).toFixed(2)} MB). Max is 10 MB.`;
+      return;
+    }
+
+    const fd = new FormData();
+    fd.append('file', file);
+    fd.append('clientFilename', file.name);
+    fd.append('clientSize', String(file.size));
+    handleFetch('/upload', {method:'POST', body:fd}, 'eicarLog');
+  }
+
+  // --- Base64 utils ---
+  function encodeB64(){
+    document.getElementById('b64output').value =
+      btoa(document.getElementById('b64input').value || '');
+  }
+  function decodeB64(){
+    try{
+      document.getElementById('b64output').value =
+        atob(document.getElementById('b64input').value || '');
+    }catch(e){
+      document.getElementById('b64output').value = 'Invalid base64 string';
+    }
+  }
+</script>
+</body>
+</html>
